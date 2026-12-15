@@ -1,0 +1,19 @@
+# agent + MCP (block 3)
+openai>=1.40,<3
+mcp==2.3.0
+pydantic>=2.12,<3
+PyYAML>=6.0
+python-dotenv>=1.0
+# API layer (block 4)
+fastapi>=0.115,<1
+uvicorn>=0.30
+sse-starlette>=2.1
+redis>=5.0,<7          # redis.asyncio; EXPIRE ... NX needs Redis server >= 7
+prometheus-client>=0.20
+httpx>=0.27            # alert delivery (Telegram/webhook) + FastAPI TestClient
+# tests
+pytest>=8.0
+# block-2 retrieval (receipt-rag, sibling folder ../receipt-rag) is imported from RECEIPT_RAG_PATH; its deps:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r ../receipt-rag/requirements-models.txt
+# Docker image, CI and unit tests use RAG_BACKEND=builtin and need none of them.

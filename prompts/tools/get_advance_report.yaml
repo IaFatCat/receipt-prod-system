@@ -1,0 +1,16 @@
+name: get_advance_report
+version: "1.0.0"
+source: mcp
+description: |
+  [MCP: receipt-registry] Картка авансового звіту з реєстру (read-only): пункт призначення, дати
+  відрядження (trip_start, trip_end), сума аванса, статус (open | submitted | closed), кількість і сума
+  вже доданих чеків.
+  КОЛИ: треба перевірити, чи дата чека входить у строки відрядження; чи звіт ще відкритий; скільки
+  аванса лишилося.
+  КОЛИ НІ: питання про правила і ліміти (search_policy).
+  АРГУМЕНТИ: report_id — AR-YYYY-NNN, як назвав користувач.
+  ПОВЕРТАЄ: {report_id, employee_id, destination, trip_start, trip_end, advance_uah, status,
+  receipts_count, receipts_total_uah}. error access_denied — звіт іншого співробітника: поясни і не обходь;
+  error invalid_arguments з «немає в реєстрі» — такого звіту не існує.
+changelog:
+  - {version: "1.0.0", date: "2026-11-29", notes: "Замінив get_expense_limits: ліміти живуть у корпусі блоку 2, а не в реєстрі"}

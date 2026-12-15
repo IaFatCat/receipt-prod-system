@@ -1,0 +1,17 @@
+.env
+.venv
+venv
+.git
+.github
+.vscode
+__pycache__
+*.pyc
+.pytest_cache
+data/*
+!data/.gitkeep
+traces
+logs
+evals/results
+bench/results
+docs
+notes

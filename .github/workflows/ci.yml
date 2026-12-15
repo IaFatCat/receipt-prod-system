@@ -1,0 +1,46 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      redis:                      # rate limit / budget / cache tests also run against a REAL Redis
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      REDIS_TEST_URL: redis://localhost:6379/15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # no API keys, no internet: scripted LLM via dependency_overrides, builtin retrieval, real MCP stdio server
+      - run: python -m pytest -q
+      - name: guardrail evals (offline, gated by evals/thresholds.yaml)
+        run: python -m evals.guardrails_eval --gate
+
+  docker:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: docker compose up (one command)
+        env:
+          API_KEYS: "ci-smoke-key:emp-001:all"
+        run: docker compose up -d --build --wait --wait-timeout 120
+      - name: smoke
+        run: |
+          curl -fsS http://localhost:8000/healthz
+          curl -fsS http://localhost:8000/readyz
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/v1/ask -H 'Content-Type: application/json' -d '{"question":"привіт"}')" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/v1/ask -H 'X-API-Key: ci-smoke-key' -H 'Content-Type: application/json' -d '{}')" = "422"
+          curl -fsS http://localhost:8000/metrics | grep -q http_requests_total
+      - if: always()
+        run: docker compose logs --no-color | tail -100
+      - if: always()
+        run: docker compose down -v

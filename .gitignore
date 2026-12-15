@@ -1,0 +1,14 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/*
+!data/.gitkeep
+traces/
+logs/
+evals/feedback_candidates.jsonl
+evals/results/*/traces/
+bench/results/*/raw.json
+.vscode/

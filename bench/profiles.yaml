@@ -1,0 +1,27 @@
+# Optimisation profiles for python -m bench.compare. Each profile = env overrides on top of .env.
+# Prices: $ per 1M tokens, OpenRouter, checked 2026-12-07 (bench/prices.md).
+baseline: {}
+
+lean_context:            # retrieval payload: hit text 1500 → 800 chars (cut at a sentence boundary)
+  SEARCH_HIT_MAX_CHARS: "800"
+
+flash_lite:              # cheaper primary model, gpt-4o-mini becomes the fallback
+  LLM_MODEL: google/gemini-2.5-flash-lite
+  PRICE_INPUT_PER_MTOK: "0.10"
+  PRICE_CACHED_INPUT_PER_MTOK: "0.01"
+  PRICE_OUTPUT_PER_MTOK: "0.40"
+  LLM_FALLBACK_MODEL: openai/gpt-4o-mini
+  FALLBACK_PRICE_INPUT_PER_MTOK: "0.15"
+  FALLBACK_PRICE_CACHED_INPUT_PER_MTOK: "0.075"
+  FALLBACK_PRICE_OUTPUT_PER_MTOK: "0.60"
+
+flash_lite_lean:
+  LLM_MODEL: google/gemini-2.5-flash-lite
+  PRICE_INPUT_PER_MTOK: "0.10"
+  PRICE_CACHED_INPUT_PER_MTOK: "0.01"
+  PRICE_OUTPUT_PER_MTOK: "0.40"
+  LLM_FALLBACK_MODEL: openai/gpt-4o-mini
+  FALLBACK_PRICE_INPUT_PER_MTOK: "0.15"
+  FALLBACK_PRICE_CACHED_INPUT_PER_MTOK: "0.075"
+  FALLBACK_PRICE_OUTPUT_PER_MTOK: "0.60"
+  SEARCH_HIT_MAX_CHARS: "800"

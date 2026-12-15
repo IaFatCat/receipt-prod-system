@@ -1,0 +1,35 @@
+# docker compose up --build     → API on http://localhost:8000 (+ Redis)
+services:
+  api:
+    build: .
+    env_file:
+      - path: .env
+        required: false          # CI smoke test runs without .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      RAG_BACKEND: builtin
+      API_KEYS: ${API_KEYS:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - api-data:/app/data
+      - api-traces:/app/traces
+    restart: unless-stopped
+    stop_grace_period: 25s       # in-flight requests finish; BackgroundTasks are lost (README → «Фонові задачі»)
+
+  redis:
+    image: redis:7.4-alpine      # EXPIRE ... NX needs Redis >= 7
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  api-data:
+  api-traces:
