@@ -196,7 +196,8 @@ def summarize(results: list[dict[str, Any]], runs: int, model: str) -> str:
         return f"{sum(r[key] for r in rows) / len(rows):.0%}" if rows else "—"
 
     lines = [
-        f"# Eval summary — {datetime.now():%Y-%m-%d %H:%M} · model `{model}` · {len(by_run[0]) if by_run else 0} tasks × {runs} runs",
+        f"# Eval summary — {datetime.now():%Y-%m-%d %H:%M} · model `{model}` · {len(by_run[0]) if by_run else 0} tasks × {runs} runs"
+        f" · grounding gate **{'ON' if Settings.from_env().grounding_gate else 'OFF'}**",
         "",
         "| Метрика | Значення |",
         "|---|---|",
@@ -287,6 +288,13 @@ async def main(runs: int = 1, only: str = "", tag: str = "", llm: LLM | None = N
     if gate:
         section = "agent" if tasks_path is None or tasks_path.stem == "tasks" else tasks_path.stem
         bad = gate_agent(results, section)
+        if not Settings.from_env().grounding_gate:
+            # 2026-12-15: GROUNDING_GATE=off left in the shell after an A/B run made the regression gate measure
+            # a different system. The quality gate is only meaningful for the production configuration.
+            bad.insert(0, "GROUNDING_GATE=off — gate must run with the production config (Remove-Item Env:GROUNDING_GATE)")
+        errors = sum(1 for r in results if "runner_error" in r.get("failed_checks", []))
+        if errors:
+            bad.append(f"runner_error in {errors} task-runs (infrastructure, see results.json → error)")
         (out / "gate.txt").write_text("FAILED: " + "; ".join(bad) if bad else "OK", encoding="utf-8")
         if bad:
             print("GATE FAILED: " + "; ".join(bad))

@@ -129,6 +129,10 @@ async def main(a: argparse.Namespace) -> Path:
 
         for run in range(a.runs):
             await asyncio.gather(*(task(run, q) for q in qs))
+            if any(_err_kind(r).endswith("budget_exceeded") for r in rows):
+                print("\n!!! 429 budget_exceeded: денний бюджет ключа вичерпано. Перезапустіть serve з "
+                      "DAILY_BUDGET_TOKENS=5000000 і DAILY_BUDGET_USD=5 і запустіть бенчмарк знову.", file=sys.stderr)
+                break
 
     out = ROOT / "bench" / "results" / f"{datetime.now():%Y%m%d-%H%M%S}-{a.mode}-c{a.concurrency}"
     out.mkdir(parents=True, exist_ok=True)
@@ -152,7 +156,7 @@ def summarize(rows: list[dict[str, Any]], a: argparse.Namespace) -> str:
         f"{len({r['q'] for r in rows})} запитів × {a.runs} прогони",
         "",
         f"Успішних: {len(ok)} з {len(rows)} · помилок: "
-        + (", ".join(f"{s}×{n}" for s, n in sorted(_count(r['status'] for r in rows if r not in ok).items())) or "0"),
+        + (", ".join(f"{s}×{n}" for s, n in sorted(_count(_err_kind(r) for r in rows if r not in ok).items())) or "0"),
         "",
         "| Метрика | p50 | p95 | p99 | max | n |",
         "|---|---|---|---|---|---|",
@@ -212,6 +216,18 @@ def cost_split(ok: list[dict[str, Any]]) -> list[str]:
             "| embeddings bge-m3 (Ollama, локально) | 0 | — (час: tool.search_policy) |",
             "| rerank bge-reranker-v2-m3 (CPU, локально) | 0 | — (час: tool.search_policy) |",
             "| LLM-суддя | 0 | — (перевірки evals детерміновані) |", ""]
+
+
+def _err_kind(r: dict[str, Any]) -> str:
+    """429 budget_exceeded ≠ 429 rate_limited: the first means raise DAILY_BUDGET_* for the benchmark."""
+    err = r.get("error")
+    if isinstance(err, str):
+        try:
+            err = json.loads(err)
+        except ValueError:
+            err = {}
+    kind = (err or {}).get("error") if isinstance(err, dict) else None
+    return f"{r['status']} {kind}" if kind else str(r["status"])
 
 
 def _count(xs: Any) -> dict[Any, int]:

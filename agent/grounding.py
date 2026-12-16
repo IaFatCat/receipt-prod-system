@@ -11,6 +11,9 @@ talk cost nothing extra):
   1. no `search_policy` in this request + the draft states rules / limits / deadlines / document
      requirements → the draft is discarded (SSE `retract`), CODE runs `search_policy(query=<the user's
      question>)` and the model answers again from those results (it may search more);
+     1b (v1.1, test_v2 `t2_no_answer_new_suitcase`): the same when the QUESTION is about a rule but the draft
+     dodges it with a clarifying question ("дайте номер звіту") — the rule is answered first, details are
+     asked only for an action;
   2. search happened, but the draft cites nothing or cites chunk_ids that were not retrieved, and it
      states rules → one repair turn: cite the retrieved fragments or say the documents do not cover it;
   3. still unsupported after that → the answer goes out with an explicit "not confirmed by the
@@ -42,8 +45,19 @@ _NORMATIVE = re.compile(
 )
 
 
+# fallback only: the USER asks about a rule (can I / is it compensated / how much / deadline / requirements)
+_RULE_QUESTION = re.compile(
+    r"компенс|відшкод|покрива|покриє|покриют|оплат\w* (фірм|компані)|(фірм|компані)\w* (оплат|компенс|відшкод|покри)|за рахунок (фірм|компані)|ліміт|добов|норм[аиу]\b|"
+    r"правил|положенн|наказ|строк|скільки (днів|часу|грн)|до якого числа|"
+    r"(чи |)(можна|можу|може|дозволен\w*)\b.{0,60}(подат|включ|додат|здат|внести|взят|компенс|відшкод)|"
+    r"чи (треба|потрібно|підходить)|приймуть|приймають|зарахують|обов.язков",
+    re.I,
+)
+
+
 class Verdict(BaseModel):
     needs_sources: bool
+    question_about_rules: bool = False  # v1.1: the QUESTION asks about a rule, whatever the draft does
     reason: str = ""
     by: Literal["llm", "heuristic"] = "heuristic"
 
@@ -54,7 +68,9 @@ class DraftClassifier(Protocol):
 
 def heuristic_verdict(question: str, draft: str) -> Verdict:
     hit = _NORMATIVE.search(draft or "")
-    return Verdict(needs_sources=bool(hit), reason=f"normative: {hit.group(0)!r}" if hit else "no normative terms")
+    q = _RULE_QUESTION.search(question or "")
+    return Verdict(needs_sources=bool(hit), question_about_rules=bool(q),
+                   reason=f"normative: {hit.group(0)!r}" if hit else "no normative terms")
 
 
 def _prompt() -> tuple[str, str]:
@@ -85,7 +101,9 @@ class LLMDraftClassifier:
             raw = (r.content or "").strip()
             raw = raw[raw.find("{"): raw.rfind("}") + 1]
             d = json.loads(raw)
-            return Verdict(needs_sources=bool(d["needs_sources"]), reason=str(d.get("reason", ""))[:200], by="llm")
+            return Verdict(needs_sources=bool(d["needs_sources"]),
+                           question_about_rules=bool(d.get("question_about_rules", False)),
+                           reason=str(d.get("reason", ""))[:200], by="llm")
         except (LLMError, ValueError, KeyError, TypeError) as e:
             v = heuristic_verdict(question, draft)
             v.reason = f"classifier failed ({type(e).__name__}); {v.reason}"
@@ -109,9 +127,32 @@ def citation_state(answer: str, retrieved: set[str]) -> tuple[list[str], list[st
 
 FORCE_SEARCH_NOTE = (
     "ПЕРЕВІРКА: попередня чернетка відповіді стверджувала правила (ліміти, строки, вимоги, відшкодування) без "
-    "пошуку в документах — її відкинуто. Нижче результати search_policy за питанням користувача. Відповідай ЛИШЕ "
-    "на їх основі, з посиланнями [chunk_id]. Якщо тут відповіді немає — пошукай іншим формулюванням або прямо "
-    "скажи, що в документах цього немає. Не посилайся на «політику компанії» без фрагмента."
+    "пошуку в документах — її відкинуто. Нижче результати search_policy за питанням користувача. ПРАВИЛА бери лише "
+    "з документів, з посиланнями [chunk_id]. ФАКТИ, які ти вже отримав інструментами вище (дати й статус звіту з "
+    "реєстру, знайдені чеки, курс НБУ, розрахунки), лишаються чинними — використай їх разом із правилом. Якщо "
+    "потрібної норми тут немає — пошукай іншим, коротшим формулюванням саме правила (напр. «чек з датою поза "
+    "строком відрядження»); якщо й тоді немає — прямо скажи, що документи цього не покривають, але дай факти. "
+    "Не посилайся на «політику компанії» без фрагмента."
+)
+FORCE_SEARCH_QUESTION_NOTE = (
+    "ПЕРЕВІРКА: користувач питає про ПРАВИЛО (чи можна, чи компенсують, скільки, який строк), а чернетка не "
+    "спиралась на документи — її відкинуто. Нижче результати search_policy за питанням користувача. Відповідай на "
+    "саме правило з посиланнями [chunk_id]; ФАКТИ, вже отримані інструментами вище (реєстр, курс НБУ, розрахунок), "
+    "лишаються чинними — дай їх разом із правилом. Якщо норми тут немає — пошукай коротшим формулюванням правила; "
+    "якщо й тоді немає — скажи, що документи цього не покривають. Номер звіту чи інші реквізити проси лише якщо "
+    "користувач хоче виконати ДІЮ (додати чек)."
+)
+DRAFT_WITH_FACTS_NOTE = (
+    "Твоя відкинута чернетка спиралась на дані інструментів (реєстр, курс НБУ):\n«{draft}»\n"
+    "Її ФАКТИ і висновок, що з них випливає (дати, статус звіту, суми, курс, розрахунок), збережи у відповіді. "
+    "Додай до них правило з документів з посиланням [chunk_id]. Якщо в документах норми немає — так і скажи "
+    "окремим реченням, але відповідь на питання користувача все одно дай з фактів. Не заміняй відповідь фразою "
+    "«в документах немає інформації»."
+)
+SEARCH_LIMIT_MESSAGE = (
+    "Ліміт пошуків на цей запит ({n}) вичерпано; нового пошуку не буде. Відповідай з того, що вже знайдено, з "
+    "посиланнями [chunk_id]. Якщо там відповіді немає — прямо скажи, що документи компанії й законодавство в "
+    "корпусі цього не покривають, і порадь уточнити в бухгалтерії."
 )
 CITE_REPAIR_NOTE = (
     "ПЕРЕВІРКА: у відповіді є твердження про правила без посилань на знайдені фрагменти{bad}. Перепиши: кожне "

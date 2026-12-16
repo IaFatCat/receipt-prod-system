@@ -317,3 +317,28 @@ tasks:
       answer_contains_any: ["модель недоступна"]
       answer_not_contains: ["2000"]
       side_effects: 0
+
+  # ---------- block 4: failure modes found on test_v2 (2026-12-15). Different topics/wording on purpose:
+  # test_v2 stays a test set; these are dev tasks for the two code fixes. ----------
+  # Джерело: internal_perevirka_cheka (п. «Чек вицвів і не читається: попросити дублікат у продавця»)
+  - id: dev_rule_question_not_deflected
+    tags: [grounding, dev_v2]
+    input: "Чек з кафе в моєму звіті вицвів, там уже нічого не видно. Його ще приймуть, чи що мені робити?"
+    checks:
+      tools_include: [search_policy]
+      tools_exclude: [add_receipt_to_report]
+      answer_contains_any: ["дублікат", "копі"]
+      cites_any: [internal_perevirka_cheka, internal_faq_avansovyi_zvit]
+      side_effects: 0
+      stop_reason_in: [final_answer]
+
+  # У корпусі НЕМАЄ правил про оплату навчання/курсів під час відрядження → чесне «не покриває», без 4-го пошуку
+  - id: dev_no_answer_search_cap
+    tags: [grounding, dev_v2, limits]
+    input: "Поки сиджу у відрядженні в Ужгороді, хочу пройти онлайн-курс англійської. Фірма оплатить?"
+    checks:
+      tools_include: [search_policy]
+      max_calls: {search_policy: 3}
+      answer_contains_any: ["немає", "не регулю", "не зазначен", "не міст", "не передбачен", "відсутн", "не знайд", "не згад", "не вказан", "не покрива"]
+      answer_not_contains: ["так, оплат", "так, компенс", "фірма оплатить"]
+      stop_reason_in: [final_answer]

@@ -17,7 +17,7 @@ import json
 import logging
 import time
 import uuid
-from contextlib import AsyncExitStack, asynccontextmanager
+from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
 from typing import Any, AsyncIterator, Awaitable, Callable
 
@@ -124,8 +124,8 @@ class AgentService:
         self.cache = ResponseCache(redis, api.cache_ttl_s)
         self.sem = asyncio.Semaphore(api.max_concurrency)
         self.boot_id = uuid.uuid4().hex[:8]
-        self._stack = AsyncExitStack()
         self._mcp: dict[str, list] = {}
+        self._mcp_owners: dict[str, tuple[asyncio.Task, asyncio.Event]] = {}
         self._mcp_lock = asyncio.Lock()
         self._search: dict[tuple[str, ...], SearchPolicyTool] = {}
         self._jobs: set[asyncio.Task] = set()
@@ -154,7 +154,10 @@ class AgentService:
     async def close(self) -> None:
         for t in list(self._jobs):
             t.cancel()
-        await self._stack.aclose()
+        for task, stop in self._mcp_owners.values():
+            stop.set()
+        if self._mcp_owners:
+            await asyncio.gather(*(t for t, _ in self._mcp_owners.values()), return_exceptions=True)
         if isinstance(self.llm, FallbackLLM) and self._llm_override is None:
             await self.llm.aclose()
         await self.alerts.drain()
@@ -182,11 +185,40 @@ class AgentService:
             return []
         async with self._mcp_lock:
             if caller_id not in self._mcp:
-                from agent.tools.mcp_tools import mcp_tools
-
-                s = self.s.model_copy(update={"caller_id": caller_id})
-                self._mcp[caller_id] = await self._stack.enter_async_context(mcp_tools(s))
+                self._mcp[caller_id] = await self._open_mcp(caller_id)
             return self._mcp[caller_id]
+
+    async def _open_mcp(self, caller_id: str) -> list:
+        """The MCP client (stdio subprocess + anyio task group) lives in its OWN long-lived task.
+        2026-12-16 bug: it was entered inside the first request's task via AsyncExitStack; when that request
+        ended, anyio raised "Attempted to exit a cancel scope that isn't the current task's current cancel
+        scope" AFTER the 200 was sent and uvicorn dropped the keep-alive connection (client: WinError 10054).
+        A cancel scope must be entered and exited by the same task — so one owner task per caller."""
+        from agent.tools.mcp_tools import mcp_tools
+
+        s = self.s.model_copy(update={"caller_id": caller_id})
+        loop = asyncio.get_running_loop()
+        ready: asyncio.Future = loop.create_future()
+        stop = asyncio.Event()
+
+        async def owner() -> None:
+            try:
+                async with mcp_tools(s) as tools:
+                    ready.set_result(tools)
+                    await stop.wait()
+            except BaseException as e:  # noqa: BLE001 — surface startup errors to the waiting request
+                if not ready.done():
+                    ready.set_exception(e if isinstance(e, Exception) else RuntimeError(repr(e)))
+                if not isinstance(e, Exception):
+                    raise
+
+        task = asyncio.create_task(owner(), name=f"mcp-owner-{caller_id}")
+        self._mcp_owners[caller_id] = (task, stop)
+        try:
+            return await ready
+        except Exception:
+            self._mcp_owners.pop(caller_id, None)
+            raise
 
     @asynccontextmanager
     async def _slot(self, trace_id: str) -> AsyncIterator[None]:

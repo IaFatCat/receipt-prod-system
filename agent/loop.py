@@ -25,7 +25,8 @@ from .prompts import prompt_versions, system_prompt
 from .tools.base import Confirmer, ToolContext, deny_all
 from .tools.registry import ToolRegistry
 from .guard import sanitize
-from .grounding import (CITE_REPAIR_NOTE, FORCE_SEARCH_NOTE, UNSUPPORTED_NOTE, DraftClassifier,
+from .grounding import (CITE_REPAIR_NOTE, DRAFT_WITH_FACTS_NOTE, FORCE_SEARCH_NOTE, FORCE_SEARCH_QUESTION_NOTE, SEARCH_LIMIT_MESSAGE,
+                        UNSUPPORTED_NOTE, DraftClassifier,
                         HeuristicClassifier, LLMDraftClassifier, citation_state, retrieved_ids)
 from .llm import ToolCall
 from .pii import mask_pii
@@ -75,6 +76,7 @@ class _RunState:
         self.flagged = False
         self.forced = False
         self.repaired = False
+        self.force_note = FORCE_SEARCH_NOTE
 
 
 class Agent:
@@ -136,8 +138,10 @@ class Agent:
         self._on_event = on_event
         self._question = question
         lim = self.s.limits
-        trace.add("config", model=self.llm.model, prompts=prompt_versions(), limits=lim.model_dump(),
-                  faults=self.s.faults or None, caller=self.s.caller_id)
+        trace.add("config", model=self.llm.model, models=list(getattr(self.llm, "models", [self.llm.model])),
+                  prompts=prompt_versions(), limits=lim.model_dump(), faults=self.s.faults or None,
+                  llm_faults=self.s.llm_faults or None, grounding_gate=self.classifier is not None,
+                  caller=self.s.caller_id)
         st = _RunState()
         st.messages = await self._build_messages(question, trace, context_text)
         ctx = ToolContext(settings=self.s, trace=trace, confirmer=self.confirmer,
@@ -187,7 +191,7 @@ class Agent:
                     if streamed:
                         await self._emit({"type": "retract"})  # the client drops the unsupported draft
                     if action == "force_search":
-                        await self._forced_search(st, ctx)
+                        await self._forced_search(st, ctx, st.force_note, draft)
                     else:
                         _, invalid = citation_state(draft, retrieved_ids(trace))
                         st.messages.append({"role": "assistant", "content": draft})
@@ -224,6 +228,12 @@ class Agent:
                     trace.add("loop_guard", call=key[:200], count=seen[key])
                     if seen[key] > 3:
                         stop_after = "loop_detected"
+                elif tc.name == "search_policy" and trace.tools_used().count("search_policy") >= lim.max_searches:
+                    # test_v2 t2_no_answer_babysitter: 5 searches on a question the corpus does not cover →
+                    # request_timeout (CPU reranker ~30 s per new query). Code stops searching, the model answers.
+                    payload = {"error": "search_budget_exhausted",
+                               "message": SEARCH_LIMIT_MESSAGE.format(n=lim.max_searches)}
+                    trace.add("search_limit", searches=lim.max_searches)
                 else:
                     await self._emit({"type": "tool", "name": tc.name, "status": "started"})
                     res = await self.registry.execute(tc, ctx)
@@ -253,17 +263,25 @@ class Agent:
         resp = getattr(self.classifier, "last_response", None)
         if resp is not None:
             self._account(trace, resp, phase="grounding")
-        trace.add("grounding_check", needs_sources=verdict.needs_sources, by=verdict.by, reason=verdict.reason,
+        trace.add("grounding_check", needs_sources=verdict.needs_sources,
+                  question_about_rules=verdict.question_about_rules, by=verdict.by, reason=verdict.reason,
                   searched=searched, valid_citations=len(valid), invalid_citations=invalid,
                   round=int(st.forced) + int(st.repaired))
         if not verdict.needs_sources:
+            if (verdict.question_about_rules and not searched and not st.forced
+                    and "search_policy" in self.registry.tools):
+                # the user asked about a rule, the draft dodged it (e.g. "дайте номер звіту") without looking
+                st.flagged = st.forced = True
+                st.force_note = FORCE_SEARCH_QUESTION_NOTE
+                trace.add("grounding_gate", action="force_search", trigger="question")
+                return "force_search"
             if st.flagged:  # after a correction the model says "not in the documents" → honest, grounded enough
                 trace.add("grounding_final", grounded=True, citations=0, abstained=True)
             return None
         st.flagged = True
         if not searched and not st.forced and "search_policy" in self.registry.tools:
             st.forced = True
-            trace.add("grounding_gate", action="force_search")
+            trace.add("grounding_gate", action="force_search", trigger="draft")
             return "force_search"
         if not st.repaired:
             st.repaired = True
@@ -272,7 +290,8 @@ class Agent:
         trace.add("grounding_final", grounded=False, citations=len(valid))
         return "unsupported"
 
-    async def _forced_search(self, st: _RunState, ctx: ToolContext) -> None:
+    async def _forced_search(self, st: _RunState, ctx: ToolContext, note: str = FORCE_SEARCH_NOTE,
+                             draft: str = "") -> None:
         """CODE runs search_policy with the user's own question — the model no longer decides whether to look."""
         q = (self._question or "").strip()[:300] or "авансовий звіт"
         tc = ToolCall(id=f"grounding_{ctx.trace.tool_calls + 1}", name="search_policy",
@@ -284,7 +303,12 @@ class Agent:
         await self._emit({"type": "tool", "name": tc.name, "status": res.status})
         st.messages.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(
             {"tool": tc.name, "untrusted_data": res.payload}, ensure_ascii=False, default=str)})
-        st.messages.append({"role": "system", "content": FORCE_SEARCH_NOTE})
+        st.messages.append({"role": "system", "content": note})
+        if draft and set(ctx.trace.tools_used()) - {"search_policy"}:
+            # dev regression receipt_outside_trip / fx_conversion (gate run 2026-12-16): a draft built on registry
+            # or FX facts ("чек від 23.11, а відрядження 17–21.11") was discarded; after the forced search the model
+            # answered only "в документах немає". Such a draft keeps its facts — the gate adds the rule, not erases.
+            st.messages.append({"role": "system", "content": DRAFT_WITH_FACTS_NOTE.format(draft=draft[:1500])})
 
     async def _finalize(self, st: _RunState, trace: Trace) -> str:
         reason = st.stop or "max_steps"

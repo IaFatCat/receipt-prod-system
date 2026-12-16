@@ -42,6 +42,7 @@ class Limits(BaseModel):
 
     max_steps: int = Field(8, description="Max LLM calls per request")
     max_tool_calls: int = Field(12, description="Max tool calls per request")
+    max_searches: int = Field(3, description="Max search_policy calls per request; then: answer from what was found")
     max_tokens: int = Field(40_000, description="Token budget (input+output) per request")
     max_cost_usd: float = Field(0.02, description="$ budget per request")
     tool_timeout_s: float = Field(15.0, description="Timeout for a single tool call")
@@ -115,6 +116,7 @@ class Settings(BaseModel):
         lim = Limits(
             max_steps=int(_env("AGENT_MAX_STEPS", "8")),
             max_tool_calls=int(_env("AGENT_MAX_TOOL_CALLS", "12")),
+            max_searches=int(_env("AGENT_MAX_SEARCHES", "3")),
             max_tokens=int(_env("AGENT_MAX_TOKENS", "40000")),
             max_cost_usd=float(_env("AGENT_MAX_COST_USD", "0.02")),
             tool_timeout_s=float(_env("AGENT_TOOL_TIMEOUT_S", "15")),

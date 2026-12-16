@@ -325,7 +325,12 @@ class SearchPolicyTool(Tool):
 
 async def warmup(tool: SearchPolicyTool) -> None:
     """Load the reranker model before the first user question (first CrossEncoder load is slow)."""
+    # a query that is NOT in rag_cache/rerank_cache: a cached one never loads the CrossEncoder, and the first
+    # real user then waits ~35 s for the model load (seen in serve logs 2026-12-16, search_policy 65 s)
+    import uuid
+
+    q = f"авансовий звіт строк подання {uuid.uuid4().hex[:6]}"
     try:
-        await asyncio.wait_for(tool.backend.search("авансовий звіт строк", tool.groups, None, 1), timeout=300)
+        await asyncio.wait_for(tool.backend.search(q, tool.groups, None, 1), timeout=300)
     except Exception:  # warm-up is best effort
         pass

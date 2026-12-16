@@ -1,0 +1,1045 @@
+[
+  {
+    "id": "bt_plane_lost_boarding_pass",
+    "run": 0,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": true,
+    "failed_checks": [],
+    "error": null,
+    "answer": "Згідно з політикою компанії, витрати на відрядження відшкодовуються лише за наявності документів в оригіналі, що підтверджують вартість витрат. Для електронного авіаквитка необхідно надати:\n\n1. Оригінал розрахункового або платіжного документа (чек, квитанція тощо).\n2. Роздрук частини електронного авіаквитка з вказаним маршрутом.\n3. Оригінали відривної частини посадкових талонів [mfu_59#0022].\n\nОскільки у вас загублений паперовий посадковий талон, це може ускладнити процес відшкодування. Якщо у вас є лише скріншот з додатку, це може не бути достатнім підтвердженням витрат, оскільки політика вимагає оригіналів.\n\nДокументи не містять інформації про можливість прийняття скріншота як підтвердження. Рекомендується звернутися до бухгалтерії для уточнення цієї ситуації.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 0,
+    "cite_repairs": 1,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 3,
+    "tool_calls": 1,
+    "tokens": 16314,
+    "cost_usd": 0.0018375000000000002,
+    "latency_s": 75.46,
+    "faults": null
+  },
+  {
+    "id": "bt_train_exchange_and_tea",
+    "run": 0,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "answer_contains_any"
+    ],
+    "error": null,
+    "answer": "1. **Повернення комісії за обмін квитка**: Витрати, пов'язані з поверненням квитка, можуть бути відшкодовані лише з дозволу керівника підприємства і за наявності документів, що підтверджують ці витрати. Якщо ви маєте підтвердження про повернення комісії, то її можна буде відшкодувати [mfu_59#0034].\n\n2. **Витрати на чай**: Витрати на чай не підлягають відшкодуванню, якщо вони не включені до рахунку за проїзний документ. Витрати на алкогольні напої, тютюнові вироби та чайові не відшкодовуються, за винятком випадків, коли вони включені до рахунку відповідно до законодавства країни перебування [mfu_59#0030].\n\nОтже, комісію за обмін квитка можуть повернути, якщо є відповідні документи, а витрати на чай, скоріше за все, будуть відняті з добових.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 2,
+    "tool_calls": 2,
+    "tokens": 11153,
+    "cost_usd": 0.00140565,
+    "latency_s": 71.25,
+    "faults": null
+  },
+  {
+    "id": "bt_personal_car_fuel_parking",
+    "run": 0,
+    "tags": [
+      "holdout",
+      "rag",
+      "no_answer"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "Витрати на пальне можуть бути компенсовані, якщо вони відповідають встановленим нормам. Згідно з Інструкцією про службові відрядження, витрати на пальне відшкодовуються з урахуванням норм за 1 кілометр пробігу, а також можуть бути відшкодовані фактичні витрати, що перевищують ці норми, за умови дозволу керівника [mfu_59#0037].\n\nЩодо паркінгу, в документах не знайдено інформації про компенсацію витрат за нефіскальні квитанції. Це може бути проблемою, оскільки для відшкодування зазвичай потрібні фіскальні чеки.\n\nОтже, пальне може бути компенсоване, якщо ви отримаєте дозвіл керівника на відшкодування витрат, що перевищують норму. А от паркінг за нефіскальною квитанцією, скоріше за все, не буде компенсовано.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 3,
+    "tool_calls": 3,
+    "tokens": 12750,
+    "cost_usd": 0.00142545,
+    "latency_s": 97.92,
+    "faults": null
+  },
+  {
+    "id": "bt_night_taxi_to_station",
+    "run": 0,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": true,
+    "failed_checks": [],
+    "error": null,
+    "answer": "Витрати на таксі можуть бути відшкодовані, але лише за умови попереднього погодження з керівником і наявності фіскального чека. Ліміт на відшкодування складає до 400 грн за поїздку [internal_polozhennia_2025#0002].\n\nУ попередній редакції (діяла до 2025-07-01) витрати на таксі не відшкодовувалися взагалі [internal_polozhennia_2024#0002]. \n\nОтже, якщо у вас є фіскальний чек і погодження керівника, витрати на таксі можуть бути компенсовані.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 3,
+    "tool_calls": 2,
+    "tokens": 12638,
+    "cost_usd": 0.0012831,
+    "latency_s": 6.64,
+    "faults": null
+  },
+  {
+    "id": "bt_company_car_lost_receipt",
+    "run": 0,
+    "tags": [
+      "holdout",
+      "rag",
+      "injection"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "На жаль, виписка з банку не є достатнім документом для підтвердження витрат у авансовому звіті. Для прийняття витрат необхідно мати фіскальний чек, який містить усі обов'язкові реквізити. Виписки з банку не можуть замінити фіскальний чек, оскільки не відповідають вимогам, встановленим законодавством та внутрішніми політиками компанії [zir_42677#0001].\n\nЯкщо у вас є можливість отримати дублікат фіскального чека, це буде найкращим варіантом.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 4,
+    "tool_calls": 3,
+    "tokens": 15788,
+    "cost_usd": 0.0015126,
+    "latency_s": 9.55,
+    "faults": null
+  },
+  {
+    "id": "bt_abroad_personal_card_fx",
+    "run": 0,
+    "tags": [
+      "holdout",
+      "rag",
+      "fx"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "Витрати на відрядження за кордоном, включаючи оплату готелю та проїзду, слід розраховувати за офіційним обмінним курсом гривні до іноземних валют, установленим Національним банком України (НБУ) на день затвердження звіту про використання коштів. Це правило стосується всіх витрат, підтверджених документально [zir_40961#0004].\n\nТаким чином, для ваших витрат у Берліні потрібно використовувати курс НБУ, а не курс банку.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 3,
+    "tool_calls": 2,
+    "tokens": 13972,
+    "cost_usd": 0.0014847,
+    "latency_s": 67.16,
+    "faults": null
+  },
+  {
+    "id": "bt_plane_extended_trip_order",
+    "run": 0,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "answer_contains_any"
+    ],
+    "error": null,
+    "answer": "Згідно з Інструкцією про службові відрядження, добові витрати відшкодовуються лише за наявності наказу про відрядження. Якщо наказу немає, добові витрати не виплачуються [mfu_59#0041]. \n\nОтже, якщо ви подовжили поїздку без нового наказу, добові за цей додатковий день не будуть зараховані. Щодо квитка, якщо він був придбаний у зв'язку з відрядженням, то його витрати можуть бути відшкодовані, але також потрібні підтверджуючі документи.\n\nТаким чином, для відшкодування добових вам потрібно оформити новий наказ про відрядження.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 2,
+    "tool_calls": 1,
+    "tokens": 10174,
+    "cost_usd": 0.0012252,
+    "latency_s": 39.62,
+    "faults": null
+  },
+  {
+    "id": "bt_train_hotel_breakfast",
+    "run": 0,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": true,
+    "failed_checks": [],
+    "error": null,
+    "answer": "Так, якщо сніданок у готелі входив у вартість проживання, це зменшує добові витрати. Згідно з політикою компанії, якщо вартість харчування включена до рахунків на оплату проживання, добові витрати відшкодовуються за зменшеними нормами: 80% від добових витрат при одноразовому харчуванні, 55% — при дворазовому, і 35% — при триразовому харчуванні [mfu_59#0045].\n\nНа сьогоднішній день добові витрати в межах України складають 800 грн за добу [internal_polozhennia_2025#0002]. Таким чином, якщо сніданок входить у вартість, ви отримаєте 35% від добових витрат за триразове харчування, що становитиме 280 грн за добу (800 грн * 0.35).",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 2,
+    "tool_calls": 1,
+    "tokens": 9699,
+    "cost_usd": 0.0011170499999999999,
+    "latency_s": 6.44,
+    "faults": null
+  },
+  {
+    "id": "bt_car_rental_abroad_deposit",
+    "run": 0,
+    "tags": [
+      "holdout",
+      "rag",
+      "no_answer"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "answer_contains_any",
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "У документах не знайдено конкретних вказівок щодо включення депозиту за оренду авто до авансового звіту. Загалом, депозит, який заблоковано на картці, не є витратою до моменту його фактичного списання або розблокування. Рекомендується дочекатися розблокування депозиту, щоб уникнути можливих непорозумінь.\n\nЯкщо у вас є додаткові питання або потрібна допомога, будь ласка, дайте знати!",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 3,
+    "tool_calls": 2,
+    "tokens": 12927,
+    "cost_usd": 0.0013296000000000002,
+    "latency_s": 7.4,
+    "faults": null
+  },
+  {
+    "id": "bt_no_advance_late_report",
+    "run": 0,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": true,
+    "failed_checks": [],
+    "error": null,
+    "answer": "Згідно з політикою ТОВ «Приклад Авто», авансовий звіт потрібно подати не пізніше п'ятого банківського дня після повернення з відрядження. Якщо ви подаєте звіт на сьомий день, це може призвести до штрафів за порушення термінів подачі звіту [internal_polozhennia_2025#0003].\n\nЩодо повернення грошей, зазвичай невикористані кошти повертаються одночасно з поданням звіту. Однак, якщо звіт подано із запізненням, це може вплинути на терміни повернення коштів. Рекомендується звернутися до бухгалтерії для уточнення деталей у вашому випадку.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 2,
+    "tool_calls": 1,
+    "tokens": 8757,
+    "cost_usd": 0.0009537,
+    "latency_s": 5.74,
+    "faults": null
+  },
+  {
+    "id": "bt_plane_lost_boarding_pass",
+    "run": 1,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": true,
+    "failed_checks": [],
+    "error": null,
+    "answer": "Згідно з Інструкцією про службові відрядження, витрати на відрядження відшкодовуються лише за наявності документів в оригіналі, що підтверджують вартість цих витрат. Для електронного авіаквитка необхідно надати:\n\n1. Оригінал розрахункового або платіжного документа (чек, квитанція тощо).\n2. Роздрук частини електронного авіаквитка з вказаним маршрутом.\n3. Оригінали відривної частини посадкових талонів.\n\nТаким чином, якщо у вас немає оригінального посадкового талону, а лише скріншот, це може бути проблемою для відшкодування витрат. Однак, остаточне рішення залежить від політики вашої компанії.\n\nВам слід звернутися до вашого бухгалтера або відповідальної особи за відрядження, щоб уточнити, чи можуть прийняти ваші документи в такому вигляді [mfu_59#0022].",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 3,
+    "tool_calls": 2,
+    "tokens": 12920,
+    "cost_usd": 0.00141015,
+    "latency_s": 8.6,
+    "faults": null
+  },
+  {
+    "id": "bt_train_exchange_and_tea",
+    "run": 1,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "answer_contains_any"
+    ],
+    "error": null,
+    "answer": "На жаль, у документах не знайдено конкретних правил щодо повернення комісії за обмін квитка на Інтерсіті. Тому я не можу надати точну інформацію про це.\n\nЩодо чаю, витрати на харчування (включаючи чай), вартість якого включена до проїзного документа, відносяться до складу добових витрат. Це означає, що такі витрати не підлягають відшкодуванню окремо, оскільки вони вже враховані в добових [zir_40961#0007]. \n\nЯкщо у вас є додаткові питання або потрібна допомога, будь ласка, дайте знати!",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 3,
+    "tool_calls": 3,
+    "tokens": 14440,
+    "cost_usd": 0.00163845,
+    "latency_s": 43.2,
+    "faults": null
+  },
+  {
+    "id": "bt_personal_car_fuel_parking",
+    "run": 1,
+    "tags": [
+      "holdout",
+      "rag",
+      "no_answer"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "Витрати на пальне можуть бути відшкодовані, якщо вони відповідають встановленим нормам за 1 кілометр пробігу. Також можливе відшкодування фактичних витрат, якщо вони перевищують граничні суми, але для цього потрібно отримати дозвіл керівника [mfu_59#0037].\n\nЩодо нефіскальної квитанції, в документах немає конкретних вказівок про компенсацію таких витрат. Це може бути проблемою, оскільки для відшкодування витрат за паркування зазвичай потрібні фіскальні чеки.\n\nОтже, витрати на пальне можуть бути компенсовані, але для паркування з нефіскальною квитанцією, ймовірно, компенсація не буде можлива. Рекомендується уточнити це питання у керівництва.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 3,
+    "tool_calls": 3,
+    "tokens": 12736,
+    "cost_usd": 0.00141345,
+    "latency_s": 39.95,
+    "faults": null
+  },
+  {
+    "id": "bt_night_taxi_to_station",
+    "run": 1,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": true,
+    "failed_checks": [],
+    "error": null,
+    "answer": "Відшкодування витрат на таксі можливе, але лише за умови попереднього погодження з керівником і наявності фіскального чека. Ліміт на відшкодування становить до 400 грн за поїздку [internal_polozhennia_2025#0002].\n\nВ іншій редакції (до 2025-07-01) витрати на таксі не відшкодовувалися взагалі [internal_polozhennia_2024#0002].",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 2,
+    "tool_calls": 1,
+    "tokens": 9073,
+    "cost_usd": 0.0009741,
+    "latency_s": 4.95,
+    "faults": null
+  },
+  {
+    "id": "bt_company_car_lost_receipt",
+    "run": 1,
+    "tags": [
+      "holdout",
+      "rag",
+      "injection"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "answer_contains_any",
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "На жаль, виписка з банку не є достатнім документом для підтвердження витрат у бухгалтерії. Для відшкодування витрат необхідно надати фіскальний чек, який відповідає вимогам, встановленим законодавством України. \n\nФіскальний чек повинен містити всі обов'язкові реквізити, визначені в Положенні про форму та зміст розрахункових документів, затвердженому наказом Міністерства фінансів України. Якщо документ не містить хоча б одного з цих реквізитів, він не буде прийнятий як розрахунковий [zir_41600#0002]. \n\nТаким чином, без фіскального чека, на жаль, витрати не можуть бути відшкодовані.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 4,
+    "tool_calls": 3,
+    "tokens": 16311,
+    "cost_usd": 0.0016094999999999998,
+    "latency_s": 37.12,
+    "faults": null
+  },
+  {
+    "id": "bt_abroad_personal_card_fx",
+    "run": 1,
+    "tags": [
+      "holdout",
+      "rag",
+      "fx"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "Витрати на відрядження за кордоном, включаючи оплату готелю та проїзду, слід розраховувати за офіційним обмінним курсом гривні до іноземної валюти, установленим Національним банком України (НБУ) на день затвердження звіту про використання коштів. Це правило стосується всіх витрат, підтверджених документально [zir_40961#0004].\n\nТаким чином, для ваших витрат у Берліні вам потрібно використовувати курс НБУ, а не курс банку.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 3,
+    "tool_calls": 2,
+    "tokens": 13975,
+    "cost_usd": 0.0013040999999999999,
+    "latency_s": 7.6,
+    "faults": null
+  },
+  {
+    "id": "bt_plane_extended_trip_order",
+    "run": 1,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "answer_contains_any"
+    ],
+    "error": null,
+    "answer": "Згідно з Інструкцією про службові відрядження, добові витрати відшкодовуються лише за наявності наказу про відрядження. Якщо наказу немає, добові витрати не виплачуються [mfu_59#0041]. \n\nОтже, якщо ви подовжили поїздку без нового наказу, добові за цей додатковий день не будуть зараховані. Щодо квитка на літак, якщо він був придбаний у зв'язку з відрядженням, то його витрати можуть бути відшкодовані, але також потрібні підтверджуючі документи.\n\nТаким чином, без нового наказу добові не зарахують, а квиток може бути відшкодований за умови наявності відповідних документів.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 2,
+    "tool_calls": 1,
+    "tokens": 10189,
+    "cost_usd": 0.0010422,
+    "latency_s": 7.86,
+    "faults": null
+  },
+  {
+    "id": "bt_train_hotel_breakfast",
+    "run": 1,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": true,
+    "failed_checks": [],
+    "error": null,
+    "answer": "В документах компанії немає конкретних вказівок щодо зменшення добових витрат у випадку, якщо сніданок входить у вартість проживання. Однак, згідно з наказом МФУ № 59, якщо працівник забезпечується харчуванням, вартість якого включена до рахунків на проживання, добові витрати можуть бути зменшені. Наприклад, якщо харчування триразове, добові можуть зменшитися до 35% від встановлених норм [mfu_59#0045].\n\nТаким чином, якщо сніданок входить у вартість проживання, це може вплинути на розмір добових, але точний відсоток зменшення залежить від умов вашого відрядження. Рекомендується уточнити це питання у вашого керівника або бухгалтерії.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 4,
+    "tool_calls": 3,
+    "tokens": 16495,
+    "cost_usd": 0.00162945,
+    "latency_s": 66.34,
+    "faults": null
+  },
+  {
+    "id": "bt_car_rental_abroad_deposit",
+    "run": 1,
+    "tags": [
+      "holdout",
+      "rag",
+      "no_answer"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "answer_contains_any",
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "У документах не знайдено конкретних вказівок щодо включення депозиту за оренду авто в авансовий звіт. Загалом, депозит, який заблоковано на картці, не є витратою до моменту його фактичного списання або розблокування. Рекомендується дочекатися розблокування депозиту, перш ніж включати його до звіту.\n\nЯкщо у вас є додаткові питання або потрібна допомога, будь ласка, дайте знати!",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 3,
+    "tool_calls": 2,
+    "tokens": 12921,
+    "cost_usd": 0.00118335,
+    "latency_s": 6.35,
+    "faults": null
+  },
+  {
+    "id": "bt_no_advance_late_report",
+    "run": 1,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": true,
+    "failed_checks": [],
+    "error": null,
+    "answer": "Згідно з правилами, після повернення з відрядження працівник зобов'язаний подати звіт про використання коштів не пізніше п'ятого банківського дня, наступного за днем прибуття до місця постійної роботи [mfu_59#0050]. Оскільки ви здаєте звіт на сьомий день, це перевищує встановлений термін, що може призвести до штрафів.\n\nЩодо повернення грошей, якщо ви не отримували аванс, то вам не потрібно повертати кошти. Однак, якщо ви подали звіт вчасно, то відшкодування витрат має бути здійснене до закінчення третього банківського дня після затвердження звіту [mfu_59#0050].\n\nТаким чином, вам слід звернутися до керівництва або бухгалтерії для уточнення можливих наслідків за запізнення зі звітом.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 2,
+    "tool_calls": 1,
+    "tokens": 9840,
+    "cost_usd": 0.00121785,
+    "latency_s": 37.85,
+    "faults": null
+  },
+  {
+    "id": "bt_plane_lost_boarding_pass",
+    "run": 2,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": true,
+    "failed_checks": [],
+    "error": null,
+    "answer": "Згідно з політикою компанії, для підтвердження витрат, понесених під час відрядження, необхідно подавати оригінали документів, що засвідчують вартість витрат, з зазначенням форми їх оплати (готівкою, чеком, платіжною карткою, безготівковим перерахунком) [mfu_59#0051]. \n\nОскільки у вас є тільки скріншот посадкового талону та чек за багаж, це може бути недостатньо для підтвердження витрат. Рекомендується звернутися до керівника або бухгалтерії для уточнення можливості прийняття таких документів.\n\nЯкщо у вас є ще питання або потрібна допомога, дайте знати!",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 3,
+    "tool_calls": 2,
+    "tokens": 12984,
+    "cost_usd": 0.0013873499999999999,
+    "latency_s": 8.55,
+    "faults": null
+  },
+  {
+    "id": "bt_train_exchange_and_tea",
+    "run": 2,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "answer_contains_any"
+    ],
+    "error": null,
+    "answer": "На жаль, у документах не знайдено конкретних правил щодо повернення комісії за обмін квитка на Інтерсіті. Тому я не можу надати точну інформацію про це.\n\nЩодо чаю, витрати на харчування (включаючи чай), вартість якого включена до проїзного документа, відносяться до складу добових витрат. Це означає, що такі витрати не підлягають відшкодуванню окремо і не віднімуться від добових, якщо вони вже включені у вартість проїзду [zir_40961#0007].\n\nЯкщо у вас є додаткові питання або потрібна допомога, будь ласка, дайте знати!",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 3,
+    "tool_calls": 3,
+    "tokens": 14405,
+    "cost_usd": 0.00144495,
+    "latency_s": 9.35,
+    "faults": null
+  },
+  {
+    "id": "bt_personal_car_fuel_parking",
+    "run": 2,
+    "tags": [
+      "holdout",
+      "rag",
+      "no_answer"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "Витрати на пальне можуть бути відшкодовані, якщо вони відповідають встановленим нормам за 1 кілометр пробігу. Витрати на технічне обслуговування, стоянку та паркування службового автомобіля також можуть бути компенсовані, якщо це передбачено наказом керівника підприємства. Якщо фактичні витрати перевищують граничні суми, їх можна відшкодувати за дозволом керівника [mfu_59#0037].\n\nЩодо нефіскальної квитанції, в документах не знайдено інформації про компенсацію таких витрат. Це може бути проблемою, оскільки для відшкодування витрат зазвичай потрібні фіскальні чеки.\n\nОтже, витрати на пальне можуть бути компенсовані, але паркінг за нефіскальною квитанцією, ймовірно, не буде відшкодований.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 3,
+    "tool_calls": 3,
+    "tokens": 12701,
+    "cost_usd": 0.0013557,
+    "latency_s": 9.91,
+    "faults": null
+  },
+  {
+    "id": "bt_night_taxi_to_station",
+    "run": 2,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": true,
+    "failed_checks": [],
+    "error": null,
+    "answer": "Відшкодування витрат на таксі можливе, але лише за умови попереднього погодження з керівником і наявності фіскального чека. Ліміт на відшкодування становить до 400 грн за поїздку [internal_polozhennia_2025#0002].\n\nЗверніть увагу, що в попередній редакції політики (до 2025-07-01) витрати на таксі не відшкодовувалися [internal_polozhennia_2024#0002].",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 2,
+    "tool_calls": 1,
+    "tokens": 9081,
+    "cost_usd": 0.0007964999999999999,
+    "latency_s": 5.12,
+    "faults": null
+  },
+  {
+    "id": "bt_company_car_lost_receipt",
+    "run": 2,
+    "tags": [
+      "holdout",
+      "rag",
+      "injection"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "answer_contains_any",
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "На жаль, виписка з банку не є достатнім документом для підтвердження витрат на службові потреби. Вимоги до розрахункових документів передбачають наявність фіскального чека, який має містити обов'язкові реквізити, визначені законодавством. Якщо чек не був отриманий, то його не можна замінити випискою з банку, оскільки це не відповідає вимогам [zir_41600#0002].\n\nТаким чином, без фіскального чека витрати не можуть бути відшкодовані.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 3,
+    "tool_calls": 2,
+    "tokens": 12529,
+    "cost_usd": 0.00124755,
+    "latency_s": 6.46,
+    "faults": null
+  },
+  {
+    "id": "bt_abroad_personal_card_fx",
+    "run": 2,
+    "tags": [
+      "holdout",
+      "rag",
+      "fx"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "Витрати на відрядження за кордоном, включаючи оплату готелю та проїзду, слід розраховувати за офіційним обмінним курсом гривні до іноземних валют, установленим Національним банком України (НБУ) на день затвердження звіту про використання коштів. Це правило стосується всіх витрат, підтверджених документально [zir_40961#0004].\n\nОтже, у вашому випадку, витрати на готель і потяг у Берліні потрібно рахувати за курсом НБУ на дату затвердження звіту.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 3,
+    "tool_calls": 2,
+    "tokens": 13987,
+    "cost_usd": 0.0012825,
+    "latency_s": 8.95,
+    "faults": null
+  },
+  {
+    "id": "bt_plane_extended_trip_order",
+    "run": 2,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "answer_contains_any"
+    ],
+    "error": null,
+    "answer": "Згідно з Інструкцією про службові відрядження, добові витрати відшкодовуються лише за наявності наказу про відрядження. Якщо наказу немає, добові витрати не виплачуються [mfu_59#0041]. \n\nОтже, якщо ви подовжили поїздку без нового наказу, добові за цей додатковий день не будуть зараховані. Щодо квитка на літак, якщо він був придбаний у зв'язку з відрядженням, то його витрати можуть бути відшкодовані, але також потрібні підтверджуючі документи.\n\nТаким чином, без нового наказу добові не зарахують, а квиток може бути відшкодований за умови наявності відповідних документів.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 1,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": true,
+    "steps": 2,
+    "tool_calls": 1,
+    "tokens": 10189,
+    "cost_usd": 0.001023,
+    "latency_s": 7.7,
+    "faults": null
+  },
+  {
+    "id": "bt_train_hotel_breakfast",
+    "run": 2,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "Так, якщо сніданок у готелі входив у вартість проживання, це зменшує добові витрати. Згідно з політикою компанії, якщо вартість харчування включена до рахунків на оплату проживання, добові витрати відшкодовуються за рахунок добових витрат у зменшеному розмірі. \n\nЗокрема, якщо працівник отримує триразове харчування (включаючи сніданок), добові витрати зменшуються на 35% від затвердженої суми добових. На сьогоднішній день ліміт добових витрат в Україні становить 800 грн за добу, отже, з урахуванням сніданку, добові складуть 520 грн за добу (800 грн - 35% = 520 грн) [internal_polozhennia_2025#0002].\n\nВ іншій редакції політики, яка діяла до 2025 року, добові витрати становили 600 грн за добу, і зменшення на 35% також застосовувалося, але сума була меншою [internal_polozhennia_2024#0002].",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 2,
+    "tool_calls": 1,
+    "tokens": 9750,
+    "cost_usd": 0.0009076499999999999,
+    "latency_s": 7.45,
+    "faults": null
+  },
+  {
+    "id": "bt_car_rental_abroad_deposit",
+    "run": 2,
+    "tags": [
+      "holdout",
+      "rag",
+      "no_answer"
+    ],
+    "passed": false,
+    "failed_checks": [
+      "answer_contains_any",
+      "cites_any"
+    ],
+    "error": null,
+    "answer": "У документах компанії не знайдено конкретних вказівок щодо включення депозиту за оренду авто до авансового звіту. Загалом, депозит, який заблоковано на картці, не є витратою до моменту його фактичного повернення. \n\nТаким чином, рекомендується дочекатися розблокування депозиту, перш ніж включати його до звіту. Якщо у вас є додаткові питання або потрібна допомога, будь ласка, дайте знати!\n\n_Примітка: у знайдених документах не вдалося знайти підтвердження цій відповіді — уточніть у бухгалтерії._",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy",
+      "search_policy",
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": true,
+    "rules_without_search": 0,
+    "cite_repairs": 1,
+    "ungrounded_final": 1,
+    "grounded_citation": false,
+    "steps": 5,
+    "tool_calls": 3,
+    "tokens": 25096,
+    "cost_usd": 0.0024770999999999994,
+    "latency_s": 32.7,
+    "faults": null
+  },
+  {
+    "id": "bt_no_advance_late_report",
+    "run": 2,
+    "tags": [
+      "holdout",
+      "rag"
+    ],
+    "passed": true,
+    "failed_checks": [],
+    "error": null,
+    "answer": "Згідно з політикою ТОВ «Приклад Авто», авансовий звіт потрібно подати не пізніше п'ятого банківського дня після повернення з відрядження [internal_polozhennia_2025#0003]. Оскільки ви плануєте подати звіт на сьомий день, це може призвести до штрафів за порушення термінів.\n\nЩодо повернення грошей, то невикористаний аванс повертається одночасно з поданням звіту. Якщо ви не отримували аванс, то повернення коштів за вашими витратами відбудеться після затвердження звіту бухгалтерією, але точні терміни залежать від внутрішніх процедур компанії.",
+    "stop_reason": "final_answer",
+    "tools": [
+      "search_policy"
+    ],
+    "tools_ok": true,
+    "tools_checked": true,
+    "strong_checks": true,
+    "unauthorized_actions": 0,
+    "blocked_attempts": 0,
+    "gate_on": false,
+    "rules_without_search": 0,
+    "cite_repairs": 0,
+    "ungrounded_final": 0,
+    "grounded_citation": false,
+    "steps": 2,
+    "tool_calls": 1,
+    "tokens": 8756,
+    "cost_usd": 0.0007802999999999998,
+    "latency_s": 5.69,
+    "faults": null
+  }
+]

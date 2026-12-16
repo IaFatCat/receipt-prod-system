@@ -45,10 +45,28 @@ def main() -> None:
     ap.add_argument("--alerts-log", default=str(ROOT / "data" / "alerts.jsonl"))
     a = ap.parse_args()
     started = time.time()
-    with httpx.Client(base_url=a.base_url, timeout=120) as c:
+    # a fresh connection per request (no keep-alive): one dropped socket must not end the drill
+    with httpx.Client(base_url=a.base_url, timeout=120, limits=httpx.Limits(max_keepalive_connections=0)) as c:
         for i in range(a.n):
             q = QUESTIONS[i % len(QUESTIONS)]
-            r = c.post("/v1/ask", json={"question": q}, headers={"X-API-Key": a.key, "Cache-Control": "no-cache"})
+            for attempt in (1, 2):
+                try:
+                    r = c.post("/v1/ask", json={"question": q},
+                               headers={"X-API-Key": a.key, "Cache-Control": "no-cache", "Connection": "close"})
+                    break
+                except httpx.TransportError as e:
+                    print(f"  transport error ({type(e).__name__}: {e}); attempt {attempt}/2")
+                    if attempt == 2:
+                        try:
+                            c.get("/healthz", timeout=3)
+                            print("  сервер живий — обрив з'єднання на рівні сокета, продовжую")
+                        except httpx.TransportError:
+                            raise SystemExit("Сервер не відповідає: подивіться вікно `main.py serve` "
+                                             "(останні рядки логу) і перезапустіть його.") from None
+                        r = None
+                    time.sleep(1)
+            if r is None:
+                continue
             body = r.json()
             print(f"{r.status_code} fallback_used={body.get('fallback_used')} model={body.get('model')} "
                   f"error={body.get('error')} trace={r.headers.get('X-Trace-Id')}")

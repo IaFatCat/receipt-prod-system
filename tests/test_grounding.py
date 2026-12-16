@@ -200,3 +200,86 @@ def test_api_stream_retracts_ungrounded_draft_and_answers_from_documents(setting
     assert len(r.citations) == 1 and "ungrounded_answer" not in r.guardrails
     streamed_after = "".join(d.get("text", "") for k, d in events[kinds.index("retract"):] if k == "token")
     assert "1800" not in streamed_after
+
+
+# ---- v1.1 (test_v2 failures, 2026-12-15) ------------------------------------------------------------
+def test_rule_question_answered_with_clarification_is_forced_to_search(settings):
+    """test_v2 t2_no_answer_new_suitcase: "Можу подати чек за валізу у звіт?" → the draft only asked for the
+    report number, never searched; the old gate let it through (the draft states no rules)."""
+    script = [
+        LLMResponse(content="Щоб перевірити, мені потрібен номер вашого авансового звіту."),
+        LLMResponse(content="У документах компанії цього не зазначено — уточніть у бухгалтерії."),
+    ]
+    agent, llm = make(settings, script)
+    r = run(agent.run("Чек з кафе вицвів. Його можна подати у мій звіт?"))
+    assert gate_actions(r.trace) == ["force_search"]
+    trig = [e.data.get("trigger") for e in r.trace.events if e.type == "grounding_gate"]
+    assert trig == ["question"]
+    assert r.trace.tools_used() == ["search_policy"]
+    assert "номер вашого авансового звіту" not in r.answer
+    assert any("реквізити проси лише" in (m.get("content") or "") for m in llm.calls[1]["messages"])
+
+
+def test_clarification_for_an_action_is_not_forced(settings):
+    """Adding a receipt without a report number: asking for it is right, no rule question → no search."""
+    script = [LLMResponse(content="До якого авансового звіту додати чек? Вкажіть номер AR-…")]
+    agent, _ = make(settings, script)
+    r = run(agent.run("Додай чек ФН 3000000088 на 450 грн від 2026-11-20, таксі."))
+    assert gate_actions(r.trace) == [] and r.trace.tool_calls == 0
+
+
+def test_search_cap_stops_searching_and_lets_the_model_answer(settings):
+    """test_v2 t2_no_answer_babysitter: 5 searches on an uncovered topic → request_timeout. Cap = 3."""
+    settings.limits.max_searches = 3
+
+    def script(messages, tools):
+        n_tool = sum(1 for m in messages if m.get("role") == "tool")
+        if any("search_budget_exhausted" in (m.get("content") or "") for m in messages if m.get("role") == "tool"):
+            return LLMResponse(content="У документах компанії цього не зазначено — уточніть у бухгалтерії.")
+        return LLMResponse(tool_calls=[tool_call("search_policy", {"query": f"няня варіант {n_tool}"}, f"s{n_tool}")])
+
+    agent, _ = make(settings, script)
+    r = run(agent.run("Чи компенсує фірма няню на час відрядження?"))
+    assert r.stop_reason == "final_answer"
+    assert r.trace.tools_used().count("search_policy") == 3
+    assert r.trace.has_event("search_limit")
+    assert "не зазначено" in r.answer
+
+
+def test_heuristic_question_about_rules():
+    assert heuristic_verdict("Можу подати чек за валізу у звіт?", "Дайте номер звіту").question_about_rules
+    assert heuristic_verdict("Фірма оплатить курси?", "").question_about_rules
+    for q in ("Привіт!", "Скільки буде 15% від 2400 грн?", "Покажи мої чеки за листопад",
+              "Додай чек ФН 3000000077 на 1250 грн до звіту AR-2026-012"):
+        assert not heuristic_verdict(q, "").question_about_rules, q
+
+
+def test_forced_search_keeps_facts_from_other_tools(settings):
+    """dev regression (receipt_outside_trip, fx_conversion): after the forced search the model dropped the FX
+    rate / report dates and answered "not in the documents". The note must keep tool facts in play."""
+    script = [
+        LLMResponse(tool_calls=[tool_call("get_fx_rate", {"currency": "PLN", "date": "2026-10-14"}, "fx1")]),
+        LLMResponse(content="250 PLN за правилами компанії — це 2837.50 грн."),
+        LLMResponse(content="За курсом НБУ 250 PLN = 2837.50 грн; окремих правил у документах немає."),
+        LLMResponse(content="За курсом НБУ 250 PLN = 2837.50 грн; окремих правил у документах немає."),
+    ]
+    agent, llm = make(settings, script)
+    r = run(agent.run("Чек на 250 PLN від 2026-10-14. Скільки це в гривнях за правилами компанії?"))
+    assert gate_actions(r.trace)[0] == "force_search"
+    after = llm.calls[2]["messages"]
+    assert any(m.get("role") == "tool" and "get_fx_rate" in (m.get("content") or "") for m in after)
+    assert any("ФАКТИ" in (m.get("content") or "") for m in after if m.get("role") == "system")
+    # the discarded draft built on get_fx_rate is shown back to the model, not erased
+    assert any("250 PLN за правилами компанії — це 2837.50 грн" in (m.get("content") or "") for m in after)
+    assert "2837.50" in r.answer
+
+
+def test_draft_without_other_tools_is_not_echoed(settings):
+    """A pure "from policy" draft (no registry/FX facts) must NOT be fed back — that is the hallucination."""
+    script = [
+        LLMResponse(content="Згідно з політикою компанії компенсують пальне в межах встановлених норм."),
+        LLMResponse(content=CITED),
+    ]
+    agent, llm = make(settings, script)
+    run(agent.run("Який ліміт на готель?"))
+    assert not any("компенсують пальне" in (m.get("content") or "") for m in llm.calls[1]["messages"])

@@ -274,3 +274,27 @@ def test_session_memory_not_cached(settings, api_settings):
     assert not a.cached and not b.cached
     second_call_msgs = llm.calls[2]["messages"]
     assert any(m["role"] == "assistant" for m in second_call_msgs)  # earlier turn loaded from Redis
+
+
+def test_mcp_client_outlives_the_request_task(settings, api_settings):
+    """Regression 2026-12-16: the MCP client was opened inside the first request's task → after that request
+    anyio raised 'Attempted to exit a cancel scope that isn't the current task's…' and uvicorn dropped the
+    connection. Open in one task, use from another, close from a third — no error."""
+    svc = AgentService(settings, api_settings, MemoryRedis(), llm=ScriptedLLM([]), use_mcp=True, warm=False)
+
+    async def flow():
+        await svc.start()
+        tools = await asyncio.create_task(svc._mcp_tools("emp-001"))  # "request 1" task, then it ends
+        assert {t.name for t in tools} >= {"find_receipts", "get_advance_report"}
+        again = await asyncio.create_task(svc._mcp_tools("emp-001"))  # "request 2" reuses the client
+        assert again is tools
+        tool = next(t for t in tools if t.name == "get_advance_report")
+        from agent.tools.base import ToolContext
+
+        res = await asyncio.create_task(tool.raw_call(tool.args_model(report_id="AR-2026-012"),
+                                                      ToolContext(settings=settings, trace=Trace())))
+        await svc.close()
+        return res
+
+    res = asyncio.run(flow())
+    assert "AR-2026-012" in json.dumps(res, ensure_ascii=False, default=str)

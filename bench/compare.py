@@ -54,6 +54,13 @@ async def run_profile(name: str, env: dict[str, str], runs: int, only: str) -> t
             else:
                 os.environ[k] = v
     results = json.loads((out / "results.json").read_text(encoding="utf-8"))
+    errors = [r for r in results if "runner_error" in r.get("failed_checks", [])]
+    if errors and len(errors) >= len(results) // 2:
+        # 2026-12-16: `main.py serve` was running and held the local Qdrant of receipt-rag → every task failed in
+        # 0.3 s and the table showed "0 %" for both profiles. That is not a measurement; stop loudly instead.
+        raise SystemExit(f"profile {name}: {len(errors)}/{len(results)} tasks crashed before the agent ran: "
+                         f"{(errors[0].get('error') or '')[:200]}\n→ stop `main.py serve` / other evals "
+                         "(local Qdrant allows one process) and run again.")
     return metrics(results), gate_agent(results), out
 
 
@@ -68,6 +75,14 @@ def main() -> None:
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--only", default="")
     a = ap.parse_args()
+    # 2026-12-16: LLM_FAULTS=primary:503 left in the shell after the alert drill swapped the profiles (in
+    # "baseline" gemini answered via fallback, in "flash_lite" gpt-4o-mini did). Refuse a polluted environment.
+    dirty = {k: os.environ[k] for k in ("LLM_FAULTS", "FAULTS") if os.environ.get(k)}
+    if os.environ.get("GROUNDING_GATE", "on").lower() in ("off", "0", "false"):
+        dirty["GROUNDING_GATE"] = os.environ["GROUNDING_GATE"]
+    if dirty:
+        raise SystemExit(f"compare needs the production config, but the shell has {dirty}. "
+                         "Remove-Item Env:LLM_FAULTS, Env:FAULTS, Env:GROUNDING_GATE (or open a new window).")
     profiles = yaml.safe_load((ROOT / "bench" / "profiles.yaml").read_text(encoding="utf-8"))
     names = a.profiles.split(",")
     rows = {}
